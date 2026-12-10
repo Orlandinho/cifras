@@ -67,7 +67,7 @@ class SongController extends Controller
     public function create(): Response
     {
         return inertia('songs/create', [
-            'topics' => Tag::select('id', 'name')->get(),
+            'tags' => Tag::select('id', 'name')->get(),
         ]);
     }
 
@@ -88,7 +88,7 @@ class SongController extends Controller
     {
         return inertia('songs/edit', [
             'song' => SongResource::make($song->load(['artist', 'tags'])),
-            'topics' => Tag::select('id', 'name')->get(),
+            'tags' => Tag::select('id', 'name')->get(),
         ]);
     }
 
@@ -149,6 +149,6 @@ class SongController extends Controller
             return back()->alertFailure('Não foi possível excluir a cifra!');
         }
 
-        return to_route('songs.index')->alertSuccess('Cifra excluída com sucesso!');
+        return back()->alertSuccess('Cifra excluída com sucesso!');
     }
 }

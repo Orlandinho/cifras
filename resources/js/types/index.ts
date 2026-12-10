@@ -73,6 +73,15 @@ export interface Song {
     schedules_for_today: Schedule;
 }
 
+export interface SongForm {
+    title: string;
+    url: string;
+    body: string;
+    lyrics: string;
+    artist: string;
+    tags: number[];
+}
+
 export interface Artist {
     id: number;
     name: string;

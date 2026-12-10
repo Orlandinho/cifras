@@ -4,25 +4,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem } from '@/types';
+import { type BreadcrumbItem, Song, SongForm, Tag } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
-interface Song {
-    title: string;
-    slug: string;
-    tags: [];
-    url: string;
-    body: string;
-    lyrics: string;
-    artist: {
-        name: string;
-        slug: string;
-    };
-}
-
-export default function Edit({ song, topics }: { song: Song; topics: string[] }) {
+export default function Edit({ song, tags }: { song: Song; tags: Tag }) {
     const breadcrumbs: BreadcrumbItem[] = [
         {
             title: 'Cifras',
@@ -45,13 +32,13 @@ export default function Edit({ song, topics }: { song: Song; topics: string[] })
     const { data, setData, patch, processing, errors } = useForm<SongForm>({
         title: song.title,
         artist: song.artist.name,
-        tags: song.tags.map((tag) => tag.id),
+        tags: song.tags ? song.tags.map((tag) => tag.id) : [],
         url: song.url,
         body: song.body,
         lyrics: song.lyrics ?? '',
     });
 
-    const handleCheckboxChange = (topicId) => {
+    const handleCheckboxChange = (topicId: number) => {
         setData((prevData) => {
             const tags = prevData.tags.includes(topicId)
                 ? prevData.tags.filter((id) => id !== topicId) // Remove if exists
@@ -87,7 +74,7 @@ export default function Edit({ song, topics }: { song: Song; topics: string[] })
                                             value={data.title}
                                             onChange={(e) => setData('title', e.target.value)}
                                         />
-                                        <InputError message={errors.email} />
+                                        <InputError message={errors.title} />
                                     </div>
 
                                     <div className="grid gap-2">
@@ -119,17 +106,17 @@ export default function Edit({ song, topics }: { song: Song; topics: string[] })
                                     <div className="grid gap-2">
                                         <p className="mb-4 text-sm">Temas</p>
                                         <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
-                                            {topics.map((topic) => (
-                                                <div key={topic.id} className="flex space-x-3">
+                                            {tags.map((tag: Tag) => (
+                                                <div key={tag.id} className="flex space-x-3">
                                                     <div className="flex gap-3">
                                                         <div className="flex h-6 shrink-0 items-center">
                                                             <div className="group grid size-4 grid-cols-1">
                                                                 <input
                                                                     type="checkbox"
-                                                                    id={`tag-${topic.id}`}
-                                                                    value={topic.id}
-                                                                    checked={data.tags.includes(topic.id)}
-                                                                    onChange={() => handleCheckboxChange(topic.id)}
+                                                                    id={`tag-${tag.id}`}
+                                                                    value={tag.id}
+                                                                    checked={data.tags.includes(tag.id)}
+                                                                    onChange={() => handleCheckboxChange(tag.id)}
                                                                     aria-describedby="tags"
                                                                     className="col-start-1 row-start-1 appearance-none rounded-sm border border-neutral-300 bg-neutral-300 checked:border-neutral-600 checked:bg-neutral-600 indeterminate:border-neutral-600 indeterminate:bg-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:border-gray-300 disabled:bg-neutral-100 disabled:checked:bg-neutral-100 forced-colors:appearance-auto"
                                                                 />
@@ -156,7 +143,7 @@ export default function Edit({ song, topics }: { song: Song; topics: string[] })
                                                             </div>
                                                         </div>
                                                         <div className="text-sm/6">
-                                                            <Label htmlFor={`tag-${topic.id}`}>{topic.name}</Label>
+                                                            <Label htmlFor={`tag-${tag.id}`}>{tag.name}</Label>
                                                         </div>
                                                     </div>
                                                 </div>

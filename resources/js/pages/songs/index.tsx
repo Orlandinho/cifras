@@ -2,7 +2,7 @@ import DeleteButton from '@/components/delete-button';
 import Pagination from '@/components/pagination';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type SharedData } from '@/types';
+import { type BreadcrumbItem, type SharedData, Song } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { debounce } from 'lodash';
 import { BookOpenCheckIcon, CirclePlusIcon, LinkIcon, Mic2Icon, SquarePenIcon } from 'lucide-react';
@@ -16,20 +16,6 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const today = new Date().toLocaleString('pt-BR').split(',')[0];
-
-interface Song {
-    id: number;
-    title: string;
-    slug: string;
-    url: string;
-    lyrics: string;
-    schedules_count: number;
-    artist: {
-        id: number;
-        name: string;
-        slug: string;
-    };
-}
 
 export default function Index({ songs, filter }: { songs: Song[]; filter: string }) {
     const [search, setSearch] = useState(filter || '');
@@ -62,28 +48,22 @@ export default function Index({ songs, filter }: { songs: Song[]; filter: string
                             <div className="sm:flex sm:items-center">
                                 <div className="sm:flex-auto">
                                     <h1 className="text-base font-semibold">Cifras</h1>
-                                    {songs.data.length > 0 || search.length > 0 ? (
-                                        <p className="mt-2 text-sm">
-                                            {songs.data.length > 0
-                                                ? 'Cifras em ordem Alfabética'
-                                                : 'A busca não retornou resultados'}
-                                        </p>
-                                    ) : (
-                                        <p className="mt-2 text-sm">Ainda não há cifras</p>
-                                    )}
+                                    <p className="mt-2 text-sm">
+                                        {songs.data.length
+                                            ? 'Cifras em ordem Alfabética'
+                                            : 'A busca não retornou resultados'}
+                                    </p>
                                 </div>
-                                {(songs.data.length > 0 || search.length) && (
-                                    <div className="mt-4 max-w-xs sm:mt-0 sm:max-w-sm">
-                                        <Input
-                                            type="text"
-                                            tabIndex={1}
-                                            autoComplete="search"
-                                            value={search}
-                                            onChange={(e) => setSearch(e.target.value)}
-                                            placeholder="Busca"
-                                        />
-                                    </div>
-                                )}
+                                <div className="mt-4 max-w-xs sm:mt-0 sm:max-w-sm">
+                                    <Input
+                                        type="text"
+                                        tabIndex={1}
+                                        autoComplete="search"
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
+                                        placeholder="Busca"
+                                    />
+                                </div>
                                 {auth.user && (
                                     <div className="mt-4 sm:mt-0 sm:ml-8 sm:flex-none">
                                         <Link
@@ -96,7 +76,7 @@ export default function Index({ songs, filter }: { songs: Song[]; filter: string
                                     </div>
                                 )}
                             </div>
-                            {songs.data.length > 0 ? (
+                            {songs.data.length > 0 && (
                                 <div className="mt-8 flow-root">
                                     <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                                         <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
@@ -265,23 +245,6 @@ export default function Index({ songs, filter }: { songs: Song[]; filter: string
                                             </table>
                                         </div>
                                     </div>
-                                </div>
-                            ) : (
-                                <div className="sm:flex sm:items-center sm:justify-between">
-                                    <div className="sm:flex-auto">
-                                        <h1 className="text-base font-semibold">Não há cifras cadastrados</h1>
-                                    </div>
-                                    {auth.user && (
-                                        <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
-                                            <Link
-                                                href={route('songs.create')}
-                                                type="button"
-                                                className="block rounded-md bg-orange-600 px-3 py-1.5 text-center text-sm font-semibold text-white shadow-xs hover:bg-orange-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
-                                            >
-                                                Nova Cifra
-                                            </Link>
-                                        </div>
-                                    )}
                                 </div>
                             )}
                         </div>

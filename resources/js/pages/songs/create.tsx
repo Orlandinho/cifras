@@ -4,8 +4,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem } from '@/types';
-import { Head, useForm } from '@inertiajs/react';
+import { BreadcrumbItem, SongForm, Tag } from '@/types';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
@@ -19,8 +19,8 @@ const breadcrumbs: BreadcrumbItem[] = [
         href: '/cifras/criar',
     },
 ];
-export default function Create({ topics }) {
-    const { data, setData, post, processing, errors } = useForm<T>({
+export default function Create({ tags }: { tags: Tag[] }) {
+    const { data, setData, post, processing, errors } = useForm<SongForm>({
         title: '',
         artist: '',
         tags: [],
@@ -29,14 +29,11 @@ export default function Create({ topics }) {
         lyrics: '',
     });
 
-    const handleCheckboxChange = (topicId) => {
-        setData((prevData) => {
-            const tags = prevData.tags.includes(topicId)
-                ? prevData.tags.filter((id) => id !== topicId) // Remove if exists
-                : [...prevData.tags, topicId]; // Add if not exists
-
-            return { ...prevData, tags };
-        });
+    const handleCheckboxChange = (topicId: number) => {
+        setData(
+            'tags',
+            data.tags.includes(topicId) ? data.tags.filter((id) => id !== topicId) : [...data.tags, topicId],
+        );
     };
 
     const submit: FormEventHandler = (e) => {
@@ -65,7 +62,7 @@ export default function Create({ topics }) {
                                             value={data.title}
                                             onChange={(e) => setData('title', e.target.value)}
                                         />
-                                        <InputError message={errors.email} />
+                                        <InputError message={errors.title} />
                                     </div>
 
                                     <div className="grid gap-2">
@@ -97,17 +94,17 @@ export default function Create({ topics }) {
                                     <div className="grid gap-2">
                                         <p className="mb-4 text-sm">Temas</p>
                                         <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
-                                            {topics.map((topic) => (
-                                                <div key={topic.id} className="flex space-x-3">
+                                            {tags.map((tag) => (
+                                                <div key={tag.id} className="flex space-x-3">
                                                     <div className="flex gap-3">
                                                         <div className="flex h-6 shrink-0 items-center">
                                                             <div className="group grid size-4 grid-cols-1">
                                                                 <input
                                                                     type="checkbox"
-                                                                    id={`tag-${topic.id}`}
-                                                                    value={topic.id}
-                                                                    checked={data.tags.includes(topic.id)}
-                                                                    onChange={() => handleCheckboxChange(topic.id)}
+                                                                    id={`tag-${tag.id}`}
+                                                                    value={tag.id}
+                                                                    checked={data.tags.includes(tag.id)}
+                                                                    onChange={() => handleCheckboxChange(tag.id)}
                                                                     aria-describedby="tags"
                                                                     className="col-start-1 row-start-1 appearance-none rounded-sm border border-neutral-300 bg-neutral-300 checked:border-neutral-600 checked:bg-neutral-600 indeterminate:border-neutral-600 indeterminate:bg-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:border-gray-300 disabled:bg-neutral-100 disabled:checked:bg-neutral-100 forced-colors:appearance-auto"
                                                                 />
@@ -134,7 +131,7 @@ export default function Create({ topics }) {
                                                             </div>
                                                         </div>
                                                         <div className="text-sm/6">
-                                                            <Label htmlFor={`tag-${topic.id}`}>{topic.name}</Label>
+                                                            <Label htmlFor={`tag-${tag.id}`}>{tag.name}</Label>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -145,7 +142,7 @@ export default function Create({ topics }) {
 
                                     <div className="grid gap-2">
                                         <Label htmlFor="body">
-                                            Letra Cifrada{' '}
+                                            Cifra{' '}
                                             <span className="ml-3 text-xs text-neutral-500">
                                                 Restam: {5000 - data.body.length + ' caracteres'}
                                             </span>
@@ -178,7 +175,6 @@ export default function Create({ topics }) {
                                             maxLength={3000}
                                             spellCheck={true}
                                             id="lyrics"
-                                            required
                                             tabIndex={5}
                                             autoComplete="lyrics"
                                             value={data.lyrics}
@@ -192,9 +188,16 @@ export default function Create({ topics }) {
                                             {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                                             Salvar
                                         </Button>
-                                        <Button type="button" tabIndex={7}>
+                                        <Link
+                                            as={'button'}
+                                            className={
+                                                "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 has-[>svg]:px-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+                                            }
+                                            href={route('songs.index')}
+                                            tabIndex={7}
+                                        >
                                             Cancelar
-                                        </Button>
+                                        </Link>
                                     </div>
                                 </div>
                             </form>
