@@ -78,6 +78,10 @@ class SongController extends Controller
     {
         return inertia('songs/show', [
             'song' => SongResource::make($song->load('artist')),
+            'meta' => [
+                'title' => "{$song->title} - {$artist->name}",
+                'url' => route('songs.show', [$artist, $song]),
+            ],
         ]);
     }
 
